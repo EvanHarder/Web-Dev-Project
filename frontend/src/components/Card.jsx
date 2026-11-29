@@ -15,6 +15,7 @@ function Card({ car={}, type = null }) {
         state={{ data: car }} 
         id={`${car.make?.charAt(0).toUpperCase()}`}
         className="bg-neutral-950 w-full h-36 rounded-lg border border-transparent px-8 py-4 flex flex-row focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none hover:text-(--accent) hover:scale-102 transition-all duration-300 overflow-hidden" 
+        data-testid="make-card"
       >
           <img 
             src={car.brand_logo_url} 
@@ -46,6 +47,7 @@ function Card({ car={}, type = null }) {
     return (
       <div
         className="bg-neutral-950 w-full min-h-96 h-96 rounded-lg shadow-md flex flex-col items-center overflow-hidden"
+        data-testid="model-card"
       >
         <img
           src={image}

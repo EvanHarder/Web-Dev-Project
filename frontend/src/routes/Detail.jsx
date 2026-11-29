@@ -19,13 +19,18 @@ function Detail() {
   }
 
   const details = [
-  { label: 'VIN', value: car.vin },
   { label: 'Make', value: car.brand },
   { label: 'Model', value: car.model },
-  { label: 'Year', value: car.year },
-  { label: 'Engine Size', value: car.engineSize },
-  { label: 'Transmission', value: car.transmission },
-  { label: 'Body Style', value: car.bodyStyle },
+  { label: 'Production Years', value: car.production_years },
+  { label: 'Body Style', value: car.body_style },
+  { label: 'Engine', value: car.engine_specs_title },
+  { label: 'Cylinders', value: car.cylinders },
+  { label: 'Displacement', value: car.displacement },
+  { label: 'Power', value: car.power },
+  { label: 'Torque', value: car.torque },
+  { label: 'Fuel', value: car.fuel },
+  { label: 'Transmission', value: car.gearbox },
+  { label: 'Drivetrain', value: car.drive_type },
 ]
 
   return (

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useParams } from 'react-router-dom';
 import { getCarBrands, getCarModels } from '../lib/api'
 import Searchbar from '../components/Searchbar'
 import Dropdown from '../components/Dropdown'
@@ -28,7 +29,8 @@ function Home({ type = 'home' }) {
   const [loading, setLoading] = useState(true);
   const [backgroundImageSrc, setBackgroundImageSrc] = useState(backgroundImage);
   const [error, setError] = useState(null);
-  const make = window.location.pathname.split('/').pop();
+  const { make: routeMake } = useParams();
+  const make = type === 'model' ? routeMake : null;
 
   // used to scroll to alphabet letter when selected
   const scrollTo = (letter) => {
@@ -78,25 +80,28 @@ function Home({ type = 'home' }) {
 
     const fetchCars = async () => {
       setLoading(true);
-        try {
-            const response = await getCarModels(make)
-            const updatedResponse = response.map(car => {
-                const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
-                return { ...car, modelName: modelWithoutMake };
-            })
+      try {
+          const response = await getCarModels(make)
+          const updatedResponse = response.map(car => {
+              const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
+              return { ...car, modelName: modelWithoutMake };
+          })
 
-            setCatalog(updatedResponse || []);
-            setFilteredList(updatedResponse || []);
-            // get random car image from the list to use as background image
+           // get random car image from the list to use as background image
+          if (updatedResponse.length > 0) {
             const randomCar = updatedResponse[Math.floor(Math.random() * updatedResponse.length)];
-            setBackgroundImageSrc(`${randomCar.image_urls?.split(',')[0]}`);
+            setBackgroundImageSrc(randomCar.image_urls?.split(',', 1)[0] || backgroundImage);
+          }
 
-        } catch (error) {
-            console.error('Error fetching car data:', error);
-        } finally {
-            setLoading(false);
-        }
+          setCatalog(updatedResponse || []);
+          setFilteredList(updatedResponse || []);
+      } catch (error) {
+          console.error('Error fetching car data:', error);
+      } finally {
+          setLoading(false);
+      }
     };
+    
     if (!make) {
       fetchBrands();
     } else {

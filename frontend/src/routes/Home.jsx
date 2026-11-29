@@ -27,10 +27,12 @@ function Home({ type = 'home' }) {
   const [filteredList, setFilteredList] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
   const [backgroundImageSrc, setBackgroundImageSrc] = useState(backgroundImage);
   const [error, setError] = useState(null);
   const { make: routeMake } = useParams();
   const make = type === 'model' ? routeMake : null;
+
 
   // used to scroll to alphabet letter when selected
   const scrollTo = (letter) => {
@@ -39,6 +41,17 @@ function Home({ type = 'home' }) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  // set filteredList based on searchbar
+  useEffect(() => {
+    const searchValue = search.toLowerCase()
+
+    if (search === '') { setFilteredList(catalog); return; }
+    const filterSearch = catalog.filter((car) => {
+      if (car.make.toLowerCase().includes(searchValue)) { return car; }
+    })
+    setFilteredList(filterSearch)
+  }, [search])
 
   // handle sorting of brands/makes. NOT WORKING FULLY
   const handleSort = (selectedOption) => {
@@ -118,7 +131,10 @@ function Home({ type = 'home' }) {
       </div>
 
       <main className="mx-auto max-w-6xl px-4 space-y-6 text-neutral-200">
-        <Searchbar />
+        <Searchbar
+          search={search}
+          onSearchChange={setSearch}
+        />
 
         <div className="flex flex-col items-center ">
           <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">

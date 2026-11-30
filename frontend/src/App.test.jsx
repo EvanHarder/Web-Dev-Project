@@ -66,7 +66,7 @@ describe('Home page cards', () => {
     expect(screen.getByText(/Corolla/i))
       .toBeInTheDocument();
 
-    expect(getCarModels).toHaveBeenCalledWith("Toyota");
+    expect(getCarModels).toHaveBeenCalledWith("Toyota", expect.any(AbortSignal));
   });
 
   test("displays the correct number of models", async () => {

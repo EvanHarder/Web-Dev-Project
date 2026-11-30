@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// deployed backend URL on Netlify, local backend when developing
+//deployed backend URL on Render, local backend when developing
 const ROUTE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/";
 
 export const backendAPI = axios.create({
@@ -9,6 +9,9 @@ export const backendAPI = axios.create({
         'Content-Type': 'application/json',
     },
 });
+
+//signal lets an AbortController cancel the request
+export const isCancelled = (error) => axios.isCancel(error);
 
 // get car all brands
 export const getCarBrands = async () => {

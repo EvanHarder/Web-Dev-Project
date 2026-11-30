@@ -11,26 +11,25 @@ const alphabet = [
   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
 ];
 
-const alphaSort = [
+const sortOptions = [
   { id: -1, name: 'Alphabetical', value: 'none' },
   { id: 0, name: 'Ascending: A-Z', value: 'asc' },
   { id: 1, name: 'Descending: Z-A', value: 'desc' },
+  { id: 2, name: 'Low to High', value: 'low' },
+  { id: 3, name: 'High to Low', value: 'high' },
 ];
-
-const modelCountSort = [
-  { id: -1, name: 'Car Models Count', value: 'none' },
-  { id: 0, name: 'Low to High', value: 'low' },
-  { id: 1, name: 'High to Low', value: 'high' },
-]
 
 function Home({ type = 'home' }) {  
   const [filteredList, setFilteredList] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('default')
   const [backgroundImageSrc, setBackgroundImageSrc] = useState(backgroundImage);
   const [error, setError] = useState(null);
   const { make: routeMake } = useParams();
   const make = type === 'model' ? routeMake : null;
+
 
   // used to scroll to alphabet letter when selected
   const scrollTo = (letter) => {
@@ -40,23 +39,47 @@ function Home({ type = 'home' }) {
     }
   };
 
-  // handle sorting of brands/makes. NOT WORKING FULLY
+  // handle sorting logic for brands and makes
+  const sortList = (a, b) => {
+    switch(sortBy) {
+      case 'asc' : return  a.make?.localeCompare(b.make)
+      case 'desc' : return b.make?.localeCompare(a.make)
+      case 'low' : return a.models.length - b.models.length
+      case 'high' : return b.models.length - a.models.length
+    }
+  }
+
+  // hande filtering based on if viewing makes or models
+  const filterList = (car) => {
+    return (car) => car.make.toLowerCase().includes(search.toLowerCase())
+  }
+  
+  // filter based on search, filter, and sort
+  const visible = filteredList.filter((car) => {
+    if (car.make !== undefined) {
+      return car.make.toLowerCase().includes(search.toLowerCase())
+    } else {
+      return car.model.toLowerCase().includes(search.toLowerCase()) ||
+             car.production_years.includes(search)
+    }
+  })
+  .sort(sortList)
+
+
+  // handle sorting of brands/makes.
   const handleSort = (selectedOption) => {
-    let sorted = [...filteredList];
 
     if (selectedOption === 'asc') {
-      sorted.sort((a, b) => a.make?.localeCompare(b.make));
+      setSortBy('asc')
     } else if (selectedOption === 'desc') {
-      sorted.sort((a, b) => b.make?.localeCompare(a.make));
+      setSortBy('desc')
     } else if (selectedOption === 'low') {
-      sorted.sort((a, b) => a.models.length - b.models.length);
+      setSortBy('low')
     } else if (selectedOption === 'high') {
-      sorted.sort((a, b) => b.models.length - a.models.length);
+      setSortBy('high')
     } else {
-      sorted = [...catalog];
+      setSortBy('default')
     }
-
-    setFilteredList(sorted);
   }
 
   useEffect(() => {
@@ -84,6 +107,7 @@ function Home({ type = 'home' }) {
           const response = await getCarModels(make)
           const updatedResponse = response.map(car => {
               const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
+              console.log({ ...car, modelName: modelWithoutMake })
               return { ...car, modelName: modelWithoutMake };
           })
 
@@ -93,6 +117,7 @@ function Home({ type = 'home' }) {
             setBackgroundImageSrc(randomCar.image_urls?.split(',', 1)[0] || backgroundImage);
           }
 
+          setSortBy('default')
           setCatalog(updatedResponse || []);
           setFilteredList(updatedResponse || []);
       } catch (error) {
@@ -110,7 +135,7 @@ function Home({ type = 'home' }) {
 
   }, [make]);
 
-  return (
+  if (type === 'home') return (
     <>
       <div className="relative">
         <img id="background-image" src={backgroundImageSrc} alt="Background" className="relative top-0 left-0 w-full h-110 object-cover" />
@@ -118,7 +143,10 @@ function Home({ type = 'home' }) {
       </div>
 
       <main className="mx-auto max-w-6xl px-4 space-y-6 text-neutral-200">
-        <Searchbar />
+        <Searchbar
+          search={search}
+          onSearchChange={setSearch}
+        />
 
         <div className="flex flex-col items-center ">
           <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">
@@ -158,8 +186,7 @@ function Home({ type = 'home' }) {
           <div className="md:w-1/4 w-full flex flex-col p-4">
             <div className="sticky top-4 md:h-96 flex flex-col gap-4 p-4 rounded-xl">
               <p className="text-gray-500 text-sm leading-none">FILTER BY</p>
-              <Dropdown options={alphaSort} onOptionSelect={handleSort} />
-              <Dropdown options={modelCountSort} onOptionSelect={handleSort} />
+              <Dropdown options={sortOptions} onOptionSelect={handleSort} />
             </div>
           </div>
 
@@ -170,7 +197,70 @@ function Home({ type = 'home' }) {
                   <CardSkeleton key={index} type={type} />
                 ))
               ) : (
-                filteredList.map((car, index) => (
+                visible.map((car, index) => (
+                  <Card key={index} car={car} type={type} />
+                ))
+              )}
+          </div>
+        </div>
+      </main>
+    </>
+  )
+    if (type === 'model') return (
+    <>
+      <div className="relative">
+        <img id="background-image" src={backgroundImageSrc} alt="Background" className="relative top-0 left-0 w-full h-110 object-cover" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-900 to-transparent" />
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4 space-y-6 text-neutral-200">
+        <Searchbar
+          search={search}
+          onSearchChange={setSearch}
+        />
+
+        <div className="flex flex-col items-center ">
+          <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">
+            <h1 className="text-5xl">{make ? make : 'Car Automakers & Brands'}</h1>
+            <p className="text-2xl font-semibold">{filteredList.length} 
+              <span className="text-lg text-neutral-400 font-thin">
+                {make ? ' MODELS' : ' MAKES'}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
+            {/* alphabetical buttons */}
+            {alphabet.map((letter) => (
+              <button
+                key={letter}
+                className="px-3 py-1 rounded-md bg-neutral-800 text-white hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                onClick={() => {
+                  scrollTo(letter);
+                }}
+              >
+                {letter}
+              </button>
+            ))}
+          </div>
+        </div>
+        <hr className="border-neutral-800 m-0"/>
+          
+        {error && 
+            <div className="box-border w-full flex flex-col items-center justify-center text-center m-0">
+              <p className="text-red-500 text-lg">{error}, please try again later.</p>
+            </div>
+        }
+
+        <div className="flex flex-col md:flex-row">
+          {/* car brands/models container */}
+          <div className={`grid grid-cols-1 md:grid-cols-2 items-center justify-center w-full gap-2 mt-4`}>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                  <CardSkeleton key={index} type={type} />
+                ))
+              ) : (
+                visible.map((car, index) => (
                   <Card key={index} car={car} type={type} />
                 ))
               )}

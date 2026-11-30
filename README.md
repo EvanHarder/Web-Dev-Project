@@ -7,11 +7,17 @@
 ## Group
 - Dylan MacLeod 
 - Evan Harder
+- Michael Liedeman
 - Zarrar Khalid
 - Ramisa Zaman
 
-## Roles/Interests
-- Dylan MacLeod (UI/UX design)
-- Evan Harder (Documentation)
-- Zarrar Khalid (Testing/Quality Assurance)
-- Ramisa Zaman (API/data)
+## Contributions
+- Dylan MacLeod — Implemented the home page, vehicle catalog, responsive UI & accessibility.
+- Evan Harder — Implemented vehicle comparisons, comparison tests, and accessibility improvements.
+- Michael Liedeman — Implemented search, filtering, and sorting on the home page.
+- Zarrar Khalid — Implemented vehicle details and specification displays.
+- Ramisa Zaman — Implemented user profiles, saved cars/favourites, quick-save, and shared user state.
+
+## Deployment
+- **Status:** Not deployed yet. Replace this placeholder with the public app URL after deployment.
+- **Placeholder:** [https://your-app-name.example.com](https://your-app-name.example.com)

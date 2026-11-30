@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
+import SaveButton from '../components/SaveButton'
 
 function Detail() {
   const location = useLocation()
@@ -63,7 +64,10 @@ function Detail() {
             <h2 className="text-3xl font-thin text-neutral-100">
               {car.brand} {car.model}
             </h2>
-            <button
+            <div className="flex flex-wrap gap-3">
+              {/*save/unsave button*/}
+              <SaveButton car={car} />
+              <button
               type="button"
               onClick={() => setShowComparisonSelection(true)}
               aria-label={`Compare ${car.brand} ${car.model}`}
@@ -71,6 +75,7 @@ function Detail() {
             >
               Compare
             </button>
+            </div>
           </div>
           <dl className="space-y-3">
             {details.map(({ label, value }) => (

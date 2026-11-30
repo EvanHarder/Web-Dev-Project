@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom';
-import { getCarBrands, getCarModels } from '../lib/api'
+import { getCarBrands, getCarModels, isCancelled } from '../lib/api'
 import Searchbar from '../components/Searchbar'
 import Dropdown from '../components/Dropdown'
 import Card from '../components/Card'
@@ -86,25 +86,32 @@ function Home({ type = 'home' }) {
     // scroll to top of page
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
+    //stops the old request if you switch to a different make or leave the page
+    const controller = new AbortController();
+
     const fetchBrands = async () => {
       setLoading(true);
+      setError(null);
       try {
-        const make = await getCarBrands();
+        const make = await getCarBrands(controller.signal);
+        if (controller.signal.aborted) return; // a newer request replaced this one
         setCatalog(make.makes);
         setFilteredList(make.makes);
         setBackgroundImageSrc(backgroundImage);
       } catch (error) {
+        if (isCancelled(error)) return; // cancelled on purpose, not a real error
         setError('Error fetching car brands');
-        console.error('Error fetching car brands:', error);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     const fetchCars = async () => {
       setLoading(true);
+      setError(null);
       try {
-          const response = await getCarModels(make)
+          const response = await getCarModels(make, controller.signal)
+          if (controller.signal.aborted) return; // a newer request replaced this one
           const updatedResponse = response.map(car => {
               const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
               console.log({ ...car, modelName: modelWithoutMake })
@@ -121,9 +128,11 @@ function Home({ type = 'home' }) {
           setCatalog(updatedResponse || []);
           setFilteredList(updatedResponse || []);
       } catch (error) {
-          console.error('Error fetching car data:', error);
+          if (isCancelled(error)) return; // cancelled on purpose, not a real error
+          setFilteredList([]);
+          setError(`Error fetching ${make} models`);
       } finally {
-          setLoading(false);
+          if (!controller.signal.aborted) setLoading(false);
       }
     };
     
@@ -132,6 +141,9 @@ function Home({ type = 'home' }) {
     } else {
       fetchCars();
     }
+
+    // runs when the make changes or the page closes: cancels the request still in progress
+    return () => controller.abort();
 
   }, [make]);
 

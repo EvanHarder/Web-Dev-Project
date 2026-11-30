@@ -21,10 +21,21 @@ function Detail() {
 
   if (!car) {
     return (
-      <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-8 text-center">
-        <h1 className="text-2xl font-bold text-neutral-100">AutoVault</h1>
-        <p className="mt-2 text-neutral-400">Choose a vehicle from the home page to see its details.</p>
-        <Link to="/" className="mt-4 inline-block text-blue-400 underline hover:text-blue-300">Browse vehicles</Link>
+      <section className="pt-16">
+        <div className="relative">
+          <img
+            src="/image.png"
+            alt="Featured car"
+            className="relative top-0 left-0 h-110 w-full object-cover"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-900 to-transparent" />
+        </div>
+        <div className="mx-auto max-w-6xl px-4 py-8 text-center text-neutral-200">
+          <p>Please select a car first.</p>
+          <Link to="/" className="mt-4 inline-block text-blue-400 underline hover:text-blue-300">
+            Go to Home
+          </Link>
+        </div>
       </section>
     )
   }

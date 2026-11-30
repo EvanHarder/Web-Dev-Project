@@ -16,6 +16,7 @@ const router = createBrowserRouter([
     errorElement: <NotFound />,      
     children: [
       { index: true, element: <Home type="home" /> },       
+      { path: 'detail', element: <Detail /> },
       { path: 'detail/:model', element: <Detail /> },
       { path: 'profile', element: <Profile /> },
       { path: 'compare', element: <Compare /> },

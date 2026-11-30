@@ -1,66 +1,144 @@
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
+
+//Added since we now need to grab data instead of passing through details
+function normalizeVehicle(vehicle) {
+  return {
+    brand: vehicle.brand,
+    model: vehicle.model,
+    year: vehicle.year || vehicle.production_years || 'Not provided',
+    vin: vehicle.vin || 'Not provided',
+    engineSize: vehicle.engineSize || vehicle.engine_specs_title || vehicle.displacement || 'Not provided',
+    transmission: vehicle.transmission || vehicle.gearbox || 'Not provided',
+    bodyStyle: vehicle.bodyStyle || vehicle.body_style || 'Not provided',
+    image: vehicle.image || vehicle.image_urls?.split(',')[0],
+    production_years: vehicle.production_years || 'Not provided',
+    cylinders: vehicle.cylinders || 'Not provided',
+    displacement: vehicle.displacement || 'Not provided',
+    power: vehicle.power || 'Not provided',
+    torque: vehicle.torque || 'Not provided',
+    fuel: vehicle.fuel || 'Not provided',
+    gearbox: vehicle.gearbox || 'Not provided',
+    drive_type: vehicle.drive_type || 'Not provided',
+  }
+}
 
 function Compare() {
-  const { state } = useLocation()
-  const car = state?.data
+  const location = useLocation()
+  const { state } = location
+  const initialCars = Array.isArray(state?.cars)
+    ? state.cars
+    : state?.data
+      ? [state.data]
+      : []
+  const [showAddCar, setShowAddCar] = useState(false)
 
-  //Added second car for comparison
-  const tesla = {
-    brand: 'Tesla',
-    model: 'Model 3',
-    year: 2025,
-    image: '/car2.jpg',
-    vin: '109389393',
-    engineSize: 'N/A (Electric)',
-    transmission: '1 Speed Direct Drive',
-    bodyStyle: 'Sedan',
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.key])
+
+  const selectedCar = initialCars.length ? normalizeVehicle(initialCars[0]) : null
+
+  const [comparisonCars, setComparisonCars] = useState(
+    initialCars.map(normalizeVehicle)
+  )
+
+  const getDetails = (vehicle) => [
+    { label: 'Make', value: vehicle.brand },
+    { label: 'Model', value: vehicle.model },
+    { label: 'Production Years', value: vehicle.production_years || vehicle.year },
+    { label: 'Body Style', value: vehicle.bodyStyle },
+    { label: 'Engine', value: vehicle.engineSize || vehicle.engine_specs_title },
+    { label: 'Cylinders', value: vehicle.cylinders },
+    { label: 'Displacement', value: vehicle.displacement },
+    { label: 'Power', value: vehicle.power },
+    { label: 'Torque', value: vehicle.torque },
+    { label: 'Fuel', value: vehicle.fuel },
+    { label: 'Transmission', value: vehicle.transmission || vehicle.gearbox },
+    { label: 'Drivetrain', value: vehicle.drive_type },
+  ]
+
+  const addVehicleToComparison = (vehicle) => {
+    setComparisonCars((current) => [
+      ...current,
+      normalizeVehicle(vehicle),
+    ])
+    setShowAddCar(false)
   }
 
   return (
     <section>
-      <h1 className="text-3xl font-bold text-gray-900">Comparison Page</h1>
-      {car ? (
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-  {/* Selected Car */}
-        <img
-            className="h-full w-full object-contain"
-            src={car.image}
-            alt={`${car.brand} ${car.model}`}
-          />
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-sm">
-    <h2 className="text-xl font-semibold text-gray-900">
-      {car.brand} {car.model}
-    </h2>
-
-    <p className="mt-2 text-gray-600">Year: {car.year}</p>
-    <p className="text-gray-600">VIN: {car.vin}</p>
-    <p className="text-gray-600">Engine: {car.engineSize}</p>
-    <p className="text-gray-600">Transmission: {car.transmission}</p>
-    <p className="text-gray-600">Body Style: {car.bodyStyle}</p>
-  </div>
-
-  {/* Tesla */}
-        <img
-            className="h-full w-full object-contain"
-            src={tesla.image}
-            alt={`${tesla.brand} ${tesla.model}`}
-          />
-  <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-sm">
-    <h2 className="text-xl font-semibold text-gray-900">
-      {tesla.brand} {tesla.model}
-    </h2>
-
-    <p className="mt-2 text-gray-600">Year: {tesla.year}</p>
-    <p className="text-gray-600">VIN: {tesla.vin}</p>
-    <p className="text-gray-600">Engine: {tesla.engineSize}</p>
-    <p className="text-gray-600">Transmission: {tesla.transmission}</p>
-    <p className="text-gray-600">Body Style: {tesla.bodyStyle}</p>
-  </div>
-</div>
+      <h1 className="text-4xl font-thin text-neutral-100">Comparison Page</h1>
+      {selectedCar ? (
+        <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
+          <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
+            <thead>
+              <tr className="bg-neutral-900">
+                <th scope="col" className="w-40 border-b border-neutral-800 p-4 text-sm font-medium text-neutral-300">
+                  Specification
+                </th>
+                {comparisonCars.map((vehicle, index) => (
+                  <th
+                    key={`${vehicle.brand}-${vehicle.model}-${index}`}
+                    scope="col"
+                    className="min-w-[260px] border-b border-l border-neutral-800 p-4 align-top"
+                  >
+                    <img
+                      className="mb-4 block h-48 w-full object-contain"
+                      src={vehicle.image}
+                      alt={`${vehicle.brand} ${vehicle.model}`}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-2xl font-thin text-neutral-100">
+                        {vehicle.brand} {vehicle.model}
+                      </h2>
+                      {index === comparisonCars.length - 1 && comparisonCars.length < 4 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAddCar(true)}
+                          className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400"
+                        >
+                          Add another car
+                        </button>
+                      )}
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {getDetails(comparisonCars[0]).map(({ label }, detailIndex) => (
+                <tr key={label} className="border-b border-neutral-800 last:border-b-0">
+                  <th scope="row" className="bg-neutral-950 p-4 text-sm font-medium text-neutral-300">
+                    {label}
+                  </th>
+                  {comparisonCars.map((vehicle, index) => (
+                    <td
+                      key={`${vehicle.brand}-${vehicle.model}-${index}-${label}`}
+                      className="border-l border-neutral-800 bg-neutral-900 p-4 align-top text-neutral-100"
+                    >
+                      {getDetails(vehicle)[detailIndex].value || 'Not provided'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-sm">
           <p className="text-gray-600">Choose a vehicle from the home page to start comparing.</p>
           <Link to="/" className="mt-4 inline-block text-blue-700 underline">Browse vehicles</Link>
+        </div>
+      )}
+
+      {showAddCar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <Comparison_Selection_Temp
+            onVehicleSelect={addVehicleToComparison}
+            onCancel={() => setShowAddCar(false)}
+          />
         </div>
       )}
     </section>

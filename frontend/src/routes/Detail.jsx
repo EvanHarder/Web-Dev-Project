@@ -1,8 +1,17 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
 
 function Detail() {
-  const { state } = useLocation()
+  const location = useLocation()
+  const { state } = location
+  const navigate = useNavigate()
   const car = state?.data
+  const [showComparisonSelection, setShowComparisonSelection] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.key])
 
   console.log('Detail state:', car)
   /* add fall back if car is undefined */
@@ -33,18 +42,13 @@ function Detail() {
   { label: 'Drivetrain', value: car.drive_type },
 ]
 
+  const openComparison = (secondCar) => {
+    navigate('/compare', { state: { cars: [car, secondCar] } })
+  }
+
   return (
     <section>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-4xl font-thin text-neutral-100">Vehicle Details</h1>
-        <Link
-          to="/compare"
-          state={{ data: car }}
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 hover:border-blue-500 hover:text-blue-400 transition-all duration-300"
-        >
-          Comparison
-        </Link>
-      </div>
+      <h1 className="mb-6 text-4xl font-thin text-neutral-100">Vehicle Details</h1>
       <article className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
         <div className="flex h-64 items-center justify-center bg-neutral-900 p-4 md:h-96">
           <img
@@ -55,9 +59,19 @@ function Detail() {
         </div>
 
         <div className="p-5 md:p-8">
-          <h2 className="mb-6 text-3xl font-thin text-neutral-100">
-            {car.brand} {car.model}
-          </h2>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-3xl font-thin text-neutral-100">
+              {car.brand} {car.model}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowComparisonSelection(true)}
+              aria-label={`Compare ${car.brand} ${car.model}`}
+              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 hover:border-blue-500 hover:text-blue-400 transition-all duration-300"
+            >
+              Compare with another car
+            </button>
+          </div>
           <dl className="space-y-3">
             {details.map(({ label, value }) => (
               <div key={label} className="grid grid-cols-[minmax(10rem,auto)_1fr] gap-4 rounded-lg border border-neutral-800 bg-neutral-900 p-4">
@@ -68,6 +82,14 @@ function Detail() {
           </dl>
         </div>
       </article>
+      {showComparisonSelection && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <Comparison_Selection_Temp
+            onVehicleSelect={openComparison}
+            onCancel={() => setShowComparisonSelection(false)}
+          />
+        </div>
+      )}
     </section>
   )
 }

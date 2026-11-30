@@ -11,23 +11,20 @@ const alphabet = [
   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
 ];
 
-const alphaSort = [
+const sortOptions = [
   { id: -1, name: 'Alphabetical', value: 'none' },
   { id: 0, name: 'Ascending: A-Z', value: 'asc' },
   { id: 1, name: 'Descending: Z-A', value: 'desc' },
+  { id: 2, name: 'Low to High', value: 'low' },
+  { id: 3, name: 'High to Low', value: 'high' },
 ];
-
-const modelCountSort = [
-  { id: -1, name: 'Car Models Count', value: 'none' },
-  { id: 0, name: 'Low to High', value: 'low' },
-  { id: 1, name: 'High to Low', value: 'high' },
-]
 
 function Home({ type = 'home' }) {  
   const [filteredList, setFilteredList] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('default')
   const [backgroundImageSrc, setBackgroundImageSrc] = useState(backgroundImage);
   const [error, setError] = useState(null);
   const { make: routeMake } = useParams();
@@ -42,34 +39,36 @@ function Home({ type = 'home' }) {
     }
   };
 
-  // set filteredList based on searchbar
-  useEffect(() => {
-    const searchValue = search.toLowerCase()
+  // handle sorting logic for brands and makes
+  const sortList = (a, b) => {
+    switch(sortBy) {
+      case 'asc' : return  a.make?.localeCompare(b.make)
+      case 'desc' : return b.make?.localeCompare(a.make)
+      case 'low' : return a.models.length - b.models.length
+      case 'high' : return b.models.length - a.models.length
+    }
+  }
+  
+  // filter based on search, filter, and sort
+  const visible = filteredList
+  .filter((car) => car.make.toLowerCase().includes(search.toLowerCase()))
+  .sort(sortList)
 
-    if (search === '') { setFilteredList(catalog); return; }
-    const filterSearch = catalog.filter((car) => {
-      if (car.make.toLowerCase().includes(searchValue)) { return car; }
-    })
-    setFilteredList(filterSearch)
-  }, [search])
 
-  // handle sorting of brands/makes. NOT WORKING FULLY
+  // handle sorting of brands/makes.
   const handleSort = (selectedOption) => {
-    let sorted = [...filteredList];
 
     if (selectedOption === 'asc') {
-      sorted.sort((a, b) => a.make?.localeCompare(b.make));
+      setSortBy('asc')
     } else if (selectedOption === 'desc') {
-      sorted.sort((a, b) => b.make?.localeCompare(a.make));
+      setSortBy('desc')
     } else if (selectedOption === 'low') {
-      sorted.sort((a, b) => a.models.length - b.models.length);
+      setSortBy('low')
     } else if (selectedOption === 'high') {
-      sorted.sort((a, b) => b.models.length - a.models.length);
+      setSortBy('high')
     } else {
-      sorted = [...catalog];
+      setSortBy('default')
     }
-
-    setFilteredList(sorted);
   }
 
   useEffect(() => {
@@ -174,8 +173,7 @@ function Home({ type = 'home' }) {
           <div className="md:w-1/4 w-full flex flex-col p-4">
             <div className="sticky top-4 md:h-96 flex flex-col gap-4 p-4 rounded-xl">
               <p className="text-gray-500 text-sm leading-none">FILTER BY</p>
-              <Dropdown options={alphaSort} onOptionSelect={handleSort} />
-              <Dropdown options={modelCountSort} onOptionSelect={handleSort} />
+              <Dropdown options={sortOptions} onOptionSelect={handleSort} />
             </div>
           </div>
 
@@ -186,7 +184,7 @@ function Home({ type = 'home' }) {
                   <CardSkeleton key={index} type={type} />
                 ))
               ) : (
-                filteredList.map((car, index) => (
+                visible.map((car, index) => (
                   <Card key={index} car={car} type={type} />
                 ))
               )}

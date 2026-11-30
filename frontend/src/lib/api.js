@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const ROUTE = "http://127.0.0.1:8000/";
+// deployed backend URL on Netlify, local backend when developing
+const ROUTE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/";
 
 export const backendAPI = axios.create({
     baseURL: ROUTE,

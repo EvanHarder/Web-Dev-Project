@@ -5,6 +5,7 @@ from typing import Any, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 import time
+import os
 
 CSV_FILE = Path("cars.csv")
 
@@ -26,6 +27,10 @@ origins = [
     "http://localhost:5174",
     "http://127.0.0.1:5174",
 ]
+
+# the deployed frontend's URL, set on Render
+if os.environ.get("FRONTEND_URL"):
+    origins.append(os.environ["FRONTEND_URL"])
 
 vehicles_db: list[dict[str, Any]] = []
 

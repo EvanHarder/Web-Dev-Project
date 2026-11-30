@@ -66,7 +66,7 @@ function Detail() {
               type="button"
               onClick={() => setShowComparisonSelection(true)}
               aria-label={`Compare ${car.brand} ${car.model}`}
-              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 hover:border-blue-500 hover:text-blue-400 transition-all duration-300"
+              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
             >
               Compare
             </button>
@@ -82,12 +82,10 @@ function Detail() {
         </div>
       </article>
       {showComparisonSelection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Comparison_Selection_Temp
-            onVehicleSelect={openComparison}
-            onCancel={() => setShowComparisonSelection(false)}
-          />
-        </div>
+        <Comparison_Selection_Temp
+          onVehicleSelect={openComparison}
+          onCancel={() => setShowComparisonSelection(false)}
+        />
       )}
     </section>
   )

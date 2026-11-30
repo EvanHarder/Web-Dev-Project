@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
 
@@ -67,10 +67,23 @@ function Compare() {
       ? [state.data]
       : []
   const [showAddCar, setShowAddCar] = useState(false)
+  const comparisonTableRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.key])
+
+  const handleComparisonScrollKeyDown = (event) => {
+    if (event.target !== event.currentTarget) return
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      event.currentTarget.scrollBy({
+        left: event.key === 'ArrowLeft' ? -120 : 120,
+        behavior: 'smooth',
+      })
+    }
+  }
 
   const selectedCar = initialCars.length ? normalizeVehicle(initialCars[0]) : null
 
@@ -114,8 +127,20 @@ function Compare() {
     <section className="pt-24">
       {selectedCar ? (
         <>
-          <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
+          <div
+            ref={comparisonTableRef}
+            role="region"
+            aria-label="Vehicle comparison table"
+            aria-describedby="comparison-scroll-instructions"
+            tabIndex={0}
+            onKeyDown={handleComparisonScrollKeyDown}
+            className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+          >
+            <p id="comparison-scroll-instructions" className="sr-only">
+              Focus this region and use the left and right arrow keys to scroll horizontally.
+            </p>
             <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
+            <caption className="sr-only">Vehicle specifications comparison</caption>
             <thead>
               <tr className="bg-neutral-900">
                 <th scope="col" className="w-40 border-b border-neutral-800 p-4 text-sm font-medium text-neutral-300">
@@ -152,7 +177,7 @@ function Compare() {
                         <button
                           type="button"
                           onClick={() => setShowAddCar(true)}
-                          className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400"
+                          className="rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
                         >
                           Add another car
                         </button>
@@ -182,6 +207,7 @@ function Compare() {
                         {details[detailIndex].value || 'Not provided'}
                         {highestIndexes.has(index) && (
                           <span
+                            role="img"
                             className="ml-2 text-amber-400"
                             aria-label={`Highest ${label.toLowerCase()} value in matching units`}
                             title={`Highest ${label.toLowerCase()} value in matching units`}
@@ -214,12 +240,11 @@ function Compare() {
       )}
 
       {showAddCar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Comparison_Selection_Temp
-            onVehicleSelect={addVehicleToComparison}
-            onCancel={() => setShowAddCar(false)}
-          />
-        </div>
+        <Comparison_Selection_Temp
+          fallbackFocusRef={comparisonTableRef}
+          onVehicleSelect={addVehicleToComparison}
+          onCancel={() => setShowAddCar(false)}
+        />
       )}
     </section>
   )

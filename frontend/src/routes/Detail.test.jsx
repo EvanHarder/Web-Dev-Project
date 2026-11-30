@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { test, expect, describe, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -7,7 +5,6 @@ import '@testing-library/jest-dom';
 
 import Detail from './Detail';
 
-// AI-assisted - see AI-USAGE.md #1
 const mockCar = {
     brand: "BENTLEY",
     model: "BENTLEY Bentayga S",
@@ -123,9 +120,11 @@ describe("Vehicle Details fallback", () => {
             </MemoryRouter>
         );
 
-
-        expect(screen.getByText(/Choose a vehicle from the home page/i))
+        expect(screen.getByText(/Please select a car first/i))
             .toBeInTheDocument();
+
+        expect(screen.getByRole('link', { name: /Go to Home/i }))
+            .toHaveAttribute('href', '/');
 
     });
 

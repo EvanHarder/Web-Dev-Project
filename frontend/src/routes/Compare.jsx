@@ -24,6 +24,40 @@ function normalizeVehicle(vehicle) {
   }
 }
 
+function getHighestMetricIndexes(values, label) {
+  const units = label === 'Power' ? 'BHP|HP|KW' : 'LB-FT|NM'
+  const metricPattern = new RegExp(`([+-]?\\d+(?:\\.\\d+)?)\\s*(${units})\\b`, 'gi')
+  const parsedValues = values.map((value) => {
+    if (typeof value !== 'string') return []
+
+    return Array.from(value.matchAll(metricPattern), (match) => ({
+      amount: Number(match[1]),
+      unit: match[2].toLowerCase(),
+    }))
+  })
+
+  if (parsedValues.length < 2 || parsedValues.some((entries) => entries.length === 0)) {
+    return new Set()
+  }
+
+  const sharedUnit = parsedValues[0].find(({ unit }) => (
+    parsedValues.every((entries) => entries.some((entry) => entry.unit === unit))
+  ))?.unit
+  if (!sharedUnit) {
+    return new Set()
+  }
+
+  const comparableValues = parsedValues.map((entries) => (
+    entries.find((entry) => entry.unit === sharedUnit)
+  ))
+  const highestAmount = Math.max(...comparableValues.map((value) => value.amount))
+  return new Set(
+    comparableValues
+      .map((value, index) => value.amount === highestAmount ? index : -1)
+      .filter((index) => index !== -1)
+  )
+}
+
 function Compare() {
   const location = useLocation()
   const { state } = location
@@ -58,6 +92,7 @@ function Compare() {
     { label: 'Transmission', value: vehicle.transmission || vehicle.gearbox },
     { label: 'Drivetrain', value: vehicle.drive_type },
   ]
+  const comparisonDetails = comparisonCars.map(getDetails)
 
   const addVehicleToComparison = (vehicle) => {
     setComparisonCars((current) => [
@@ -77,7 +112,15 @@ function Compare() {
 
   return (
     <section>
-      <h1 className="text-4xl font-thin text-neutral-100">Comparison Page</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl font-thin text-neutral-100">Comparison Page</h1>
+        {comparisonCars.length > 1 && (
+          <p className="text-sm text-neutral-400">
+            <span className="mr-1 text-amber-400" aria-hidden="true">★</span>
+            Highest Power or Torque when units match
+          </p>
+        )}
+      </div>
       {selectedCar ? (
         <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
           <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
@@ -128,21 +171,37 @@ function Compare() {
               </tr>
             </thead>
             <tbody>
-              {getDetails(comparisonCars[0]).map(({ label }, detailIndex) => (
-                <tr key={label} className="border-b border-neutral-800 last:border-b-0">
-                  <th scope="row" className="bg-neutral-950 p-4 text-sm font-medium text-neutral-300">
-                    {label}
-                  </th>
-                  {comparisonCars.map((vehicle, index) => (
-                    <td
-                      key={`${vehicle.brand}-${vehicle.model}-${index}-${label}`}
-                      className="border-l border-neutral-800 bg-neutral-900 p-4 align-top text-neutral-100"
-                    >
-                      {getDetails(vehicle)[detailIndex].value || 'Not provided'}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {comparisonDetails[0].map(({ label }, detailIndex) => {
+                const values = comparisonDetails.map((details) => details[detailIndex].value)
+                const highestIndexes = ['Power', 'Torque'].includes(label)
+                  ? getHighestMetricIndexes(values, label)
+                  : new Set()
+
+                return (
+                  <tr key={label} className="border-b border-neutral-800 last:border-b-0">
+                    <th scope="row" className="bg-neutral-950 p-4 text-sm font-medium text-neutral-300">
+                      {label}
+                    </th>
+                    {comparisonDetails.map((details, index) => (
+                      <td
+                        key={`${comparisonCars[index].brand}-${comparisonCars[index].model}-${label}`}
+                        className="border-l border-neutral-800 bg-neutral-900 p-4 align-top text-neutral-100"
+                      >
+                        {details[detailIndex].value || 'Not provided'}
+                        {highestIndexes.has(index) && (
+                          <span
+                            className="ml-2 text-amber-400"
+                            aria-label={`Highest ${label.toLowerCase()} value in matching units`}
+                            title={`Highest ${label.toLowerCase()} value in matching units`}
+                          >
+                            ★
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

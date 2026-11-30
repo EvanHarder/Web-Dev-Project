@@ -4,8 +4,6 @@
 
 *API* https://vpic.nhtsa.dot.gov/api/
 
-*The Site* https://web-dev-project-1-n03m.onrender.com
-
 ## Group
 - Dylan MacLeod 
 - Evan Harder
@@ -21,5 +19,4 @@
 - Ramisa Zaman — Implemented user profiles, saved cars/favourites, quick-save, and shared user state.
 
 ## Deployment
-- **Status:** Not deployed yet. Replace this placeholder with the public app URL after deployment.
-- **Placeholder:** [https://your-app-name.example.com](https://your-app-name.example.com)
+- https://web-dev-project-1-n03m.onrender.com

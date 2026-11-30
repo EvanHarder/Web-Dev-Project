@@ -20,7 +20,7 @@ function Detail() {
   if (!car) {
     return (
       <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-8 text-center">
-        <h1 className="text-2xl font-bold text-neutral-100">Vehicle details</h1>
+        <h1 className="text-2xl font-bold text-neutral-100">AutoVault</h1>
         <p className="mt-2 text-neutral-400">Choose a vehicle from the home page to see its details.</p>
         <Link to="/" className="mt-4 inline-block text-blue-400 underline hover:text-blue-300">Browse vehicles</Link>
       </section>
@@ -47,8 +47,7 @@ function Detail() {
   }
 
   return (
-    <section>
-      <h1 className="mb-6 text-4xl font-thin text-neutral-100">Vehicle Details</h1>
+    <section className="pt-24">
       <article className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
         <div className="flex h-64 items-center justify-center bg-neutral-900 p-4 md:h-96">
           <img

@@ -111,19 +111,11 @@ function Compare() {
   }
 
   return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-thin text-neutral-100">Comparison Page</h1>
-        {comparisonCars.length > 1 && (
-          <p className="text-sm text-neutral-400">
-            <span className="mr-1 text-amber-400" aria-hidden="true">★</span>
-            Highest Power or Torque when units match
-          </p>
-        )}
-      </div>
+    <section className="pt-24">
       {selectedCar ? (
-        <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
-          <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
+        <>
+          <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
+            <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
             <thead>
               <tr className="bg-neutral-900">
                 <th scope="col" className="w-40 border-b border-neutral-800 p-4 text-sm font-medium text-neutral-300">
@@ -203,8 +195,17 @@ function Compare() {
                 )
               })}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+          {comparisonCars.length > 1 && (
+            <div className="mt-4 flex justify-center">
+              <p className="inline-flex items-center gap-2 rounded-md border border-neutral-800 bg-neutral-900/70 px-3 py-2 text-sm text-neutral-300">
+                <span className="text-amber-400" aria-hidden="true">★</span>
+                Marks the highest Power or Torque.
+              </p>
+            </div>
+          )}
+        </>
       ) : (
         <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-sm">
           <p className="text-gray-600">Choose a vehicle from the home page to start comparing.</p>

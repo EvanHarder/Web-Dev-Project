@@ -3,6 +3,7 @@ import { getCarBrands, getCarModels } from '../lib/api'
 
 function Comparison_Selection_Temp({
   fallbackFocusRef,
+  returnFocusRef,
   onVehicleSelect,
   onCancel,
 }) {
@@ -17,15 +18,17 @@ function Comparison_Selection_Temp({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    const previousFocus = document.activeElement
+    const previousFocus = returnFocusRef?.current || document.activeElement
     dialog.showModal()
 
     return () => {
       if (dialog.open) dialog.close()
-      const target = previousFocus.isConnected ? previousFocus : fallbackFocusRef?.current
+      const target = previousFocus.isConnected && previousFocus !== document.body
+        ? previousFocus
+        : fallbackFocusRef?.current
       target?.focus()
     }
-  }, [fallbackFocusRef])
+  }, [fallbackFocusRef, returnFocusRef])
 
   useEffect(() => {
     let active = true

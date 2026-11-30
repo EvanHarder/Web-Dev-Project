@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
 import SaveButton from '../components/SaveButton'
 
@@ -9,6 +9,7 @@ function Detail() {
   const navigate = useNavigate()
   const car = state?.data
   const [showComparisonSelection, setShowComparisonSelection] = useState(false)
+  const compareButtonRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -47,6 +48,11 @@ function Detail() {
     navigate('/compare', { state: { cars: [car, secondCar] } })
   }
 
+  const openComparisonSelector = (event) => {
+    compareButtonRef.current = event.currentTarget
+    setShowComparisonSelection(true)
+  }
+
   return (
     <section className="pt-24">
       <article className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
@@ -67,8 +73,9 @@ function Detail() {
               {/*save/unsave button*/}
               <SaveButton car={car} />
               <button
+              ref={compareButtonRef}
               type="button"
-              onClick={() => setShowComparisonSelection(true)}
+              onClick={openComparisonSelector}
               aria-label={`Compare ${car.brand} ${car.model}`}
               className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
             >
@@ -88,6 +95,7 @@ function Detail() {
       </article>
       {showComparisonSelection && (
         <Comparison_Selection_Temp
+          returnFocusRef={compareButtonRef}
           onVehicleSelect={openComparison}
           onCancel={() => setShowComparisonSelection(false)}
         />

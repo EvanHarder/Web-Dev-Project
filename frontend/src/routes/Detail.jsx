@@ -69,7 +69,7 @@ function Detail() {
               aria-label={`Compare ${car.brand} ${car.model}`}
               className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 hover:border-blue-500 hover:text-blue-400 transition-all duration-300"
             >
-              Compare with another car
+              Compare
             </button>
           </div>
           <dl className="space-y-3">

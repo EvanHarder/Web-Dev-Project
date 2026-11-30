@@ -134,7 +134,7 @@ function Home({ type = 'home' }) {
 
   }, [make]);
 
-  return (
+  if (type === 'home') return (
     <>
       <div className="relative">
         <img id="background-image" src={backgroundImageSrc} alt="Background" className="relative top-0 left-0 w-full h-110 object-cover" />
@@ -189,6 +189,69 @@ function Home({ type = 'home' }) {
             </div>
           </div>
 
+          {/* car brands/models container */}
+          <div className={`grid grid-cols-1 md:grid-cols-2 items-center justify-center w-full gap-2 mt-4`}>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                  <CardSkeleton key={index} type={type} />
+                ))
+              ) : (
+                visible.map((car, index) => (
+                  <Card key={index} car={car} type={type} />
+                ))
+              )}
+          </div>
+        </div>
+      </main>
+    </>
+  )
+    if (type === 'model') return (
+    <>
+      <div className="relative">
+        <img id="background-image" src={backgroundImageSrc} alt="Background" className="relative top-0 left-0 w-full h-110 object-cover" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-900 to-transparent" />
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4 space-y-6 text-neutral-200">
+        <Searchbar
+          search={search}
+          onSearchChange={setSearch}
+        />
+
+        <div className="flex flex-col items-center ">
+          <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">
+            <h1 className="text-5xl">{make ? make : 'Car Automakers & Brands'}</h1>
+            <p className="text-2xl font-semibold">{filteredList.length} 
+              <span className="text-lg text-neutral-400 font-thin">
+                {make ? ' MODELS' : ' MAKES'}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
+            {/* alphabetical buttons */}
+            {alphabet.map((letter) => (
+              <button
+                key={letter}
+                className="px-3 py-1 rounded-md bg-neutral-800 text-white hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                onClick={() => {
+                  scrollTo(letter);
+                }}
+              >
+                {letter}
+              </button>
+            ))}
+          </div>
+        </div>
+        <hr className="border-neutral-800 m-0"/>
+          
+        {error && 
+            <div className="box-border w-full flex flex-col items-center justify-center text-center m-0">
+              <p className="text-red-500 text-lg">{error}, please try again later.</p>
+            </div>
+        }
+
+        <div className="flex flex-col md:flex-row">
           {/* car brands/models container */}
           <div className={`grid grid-cols-1 md:grid-cols-2 items-center justify-center w-full gap-2 mt-4`}>
               {loading ? (

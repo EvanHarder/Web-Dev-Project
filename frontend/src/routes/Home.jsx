@@ -48,10 +48,21 @@ function Home({ type = 'home' }) {
       case 'high' : return b.models.length - a.models.length
     }
   }
+
+  // hande filtering based on if viewing makes or models
+  const filterList = (car) => {
+    return (car) => car.make.toLowerCase().includes(search.toLowerCase())
+  }
   
   // filter based on search, filter, and sort
-  const visible = filteredList
-  .filter((car) => car.make.toLowerCase().includes(search.toLowerCase()))
+  const visible = filteredList.filter((car) => {
+    if (car.make !== undefined) {
+      return car.make.toLowerCase().includes(search.toLowerCase())
+    } else {
+      return car.model.toLowerCase().includes(search.toLowerCase()) ||
+             car.production_years.includes(search)
+    }
+  })
   .sort(sortList)
 
 
@@ -96,6 +107,7 @@ function Home({ type = 'home' }) {
           const response = await getCarModels(make)
           const updatedResponse = response.map(car => {
               const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
+              console.log({ ...car, modelName: modelWithoutMake })
               return { ...car, modelName: modelWithoutMake };
           })
 

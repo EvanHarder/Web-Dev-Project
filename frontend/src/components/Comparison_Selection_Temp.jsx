@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getCarBrands, getCarModels } from '../lib/api'
 
-function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
+function Comparison_Selection_Temp({
+  fallbackFocusRef,
+  onVehicleSelect,
+  onCancel,
+}) {
+  const dialogRef = useRef(null)
   const [makes, setMakes] = useState([])
   const [models, setModels] = useState([])
   const [selectedMake, setSelectedMake] = useState('')
@@ -9,6 +14,18 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
   const [error, setError] = useState('')
   const [loadingMakes, setLoadingMakes] = useState(true)
   const [loadingModels, setLoadingModels] = useState(false)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    const previousFocus = document.activeElement
+    dialog.showModal()
+
+    return () => {
+      if (dialog.open) dialog.close()
+      const target = previousFocus.isConnected ? previousFocus : fallbackFocusRef?.current
+      target?.focus()
+    }
+  }, [fallbackFocusRef])
 
   useEffect(() => {
     let active = true
@@ -65,8 +82,16 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-950 p-6 shadow-xl">
-      <h2 className="text-2xl font-thin text-neutral-100">Add another comparison?</h2>
+    <dialog
+      ref={dialogRef}
+      aria-modal="true"
+      aria-labelledby="add-car-dialog-title"
+      onCancel={onCancel}
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg border border-neutral-700 bg-neutral-950 p-6 text-neutral-100 shadow-xl backdrop:bg-black/70"
+    >
+      <h2 id="add-car-dialog-title" className="text-2xl font-thin text-neutral-100">
+        Add another comparison?
+      </h2>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium text-neutral-300">
@@ -78,7 +103,7 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
               setSelectedModel('')
             }}
             disabled={loadingMakes}
-            className="mt-2 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 disabled:opacity-50"
+            className="mt-2 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-50"
           >
             <option value="">
               {loadingMakes ? 'Loading makes...' : 'Choose a make'}
@@ -95,7 +120,7 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
             value={selectedModel}
             onChange={(event) => setSelectedModel(event.target.value)}
             disabled={!selectedMake || loadingModels}
-            className="mt-2 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 disabled:opacity-50"
+            className="mt-2 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-50"
           >
             <option value="">
               {loadingModels ? 'Loading models...' : 'Choose a model'}
@@ -113,7 +138,7 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-4 py-2 text-neutral-300 hover:text-neutral-100"
+          className="rounded-md px-4 py-2 text-neutral-300 hover:text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
         >
           Cancel
         </button>
@@ -121,12 +146,12 @@ function Comparison_Selection_Temp({ onVehicleSelect, onCancel }) {
           type="button"
           onClick={handleSelectVehicle}
           disabled={!selectedModel || loadingModels}
-          className="rounded-md border border-blue-500 bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md border border-blue-500 bg-blue-600 px-4 py-2 font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Add to comparison
         </button>
       </div>
-    </div>
+    </dialog>
   )
 }
 

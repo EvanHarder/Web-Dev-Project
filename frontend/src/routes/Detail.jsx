@@ -21,7 +21,7 @@ function Detail() {
   if (!car) {
     return (
       <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-8 text-center">
-        <h1 className="text-2xl font-bold text-neutral-100">Vehicle details</h1>
+        <h1 className="text-2xl font-bold text-neutral-100">AutoVault</h1>
         <p className="mt-2 text-neutral-400">Choose a vehicle from the home page to see its details.</p>
         <Link to="/" className="mt-4 inline-block text-blue-400 underline hover:text-blue-300">Browse vehicles</Link>
       </section>
@@ -48,8 +48,7 @@ function Detail() {
   }
 
   return (
-    <section>
-      <h1 className="mb-6 text-4xl font-thin text-neutral-100">Vehicle Details</h1>
+    <section className="pt-24">
       <article className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
         <div className="flex h-64 items-center justify-center bg-neutral-900 p-4 md:h-96">
           <img
@@ -71,7 +70,7 @@ function Detail() {
               type="button"
               onClick={() => setShowComparisonSelection(true)}
               aria-label={`Compare ${car.brand} ${car.model}`}
-              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 hover:border-blue-500 hover:text-blue-400 transition-all duration-300"
+              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
             >
               Compare
             </button>
@@ -88,12 +87,10 @@ function Detail() {
         </div>
       </article>
       {showComparisonSelection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Comparison_Selection_Temp
-            onVehicleSelect={openComparison}
-            onCancel={() => setShowComparisonSelection(false)}
-          />
-        </div>
+        <Comparison_Selection_Temp
+          onVehicleSelect={openComparison}
+          onCancel={() => setShowComparisonSelection(false)}
+        />
       )}
     </section>
   )

@@ -117,6 +117,7 @@ function Home({ type = 'home' }) {
             setBackgroundImageSrc(randomCar.image_urls?.split(',', 1)[0] || backgroundImage);
           }
 
+          setSortBy('default')
           setCatalog(updatedResponse || []);
           setFilteredList(updatedResponse || []);
       } catch (error) {

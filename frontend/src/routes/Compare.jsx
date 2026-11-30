@@ -67,6 +67,14 @@ function Compare() {
     setShowAddCar(false)
   }
 
+  const removeVehicleFromComparison = (indexToRemove) => {
+    setComparisonCars((current) => (
+      current.length > 1
+        ? current.filter((_, index) => index !== indexToRemove)
+        : current
+    ))
+  }
+
   return (
     <section>
       <h1 className="text-4xl font-thin text-neutral-100">Comparison Page</h1>
@@ -84,11 +92,23 @@ function Compare() {
                     scope="col"
                     className="min-w-[260px] border-b border-l border-neutral-800 p-4 align-top"
                   >
-                    <img
-                      className="mb-4 block h-48 w-full object-contain"
-                      src={vehicle.image}
-                      alt={`${vehicle.brand} ${vehicle.model}`}
-                    />
+                    <div className="relative mb-4">
+                      <img
+                        className="block h-48 w-full object-contain"
+                        src={vehicle.image}
+                        alt={`${vehicle.brand} ${vehicle.model}`}
+                      />
+                      {comparisonCars.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeVehicleFromComparison(index)}
+                          aria-label={`Remove ${vehicle.brand} ${vehicle.model} from comparison`}
+                          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-3xl font-bold leading-none text-red-500 transition-colors hover:text-red-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h2 className="text-2xl font-thin text-neutral-100">
                         {vehicle.brand} {vehicle.model}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Button from '../components/Button'
+import QuickSave from './QuickSave'
 
 // Card component, 2 different types of cards
 function Card({ car={}, type = null }) {
@@ -46,9 +47,11 @@ function Card({ car={}, type = null }) {
   if (type === 'model') {
     return (
       <div
-        className="bg-neutral-950 w-full min-h-96 h-96 rounded-lg shadow-md flex flex-col items-center overflow-hidden"
+        className="relative bg-neutral-950 w-full min-h-96 h-96 rounded-lg shadow-md flex flex-col items-center overflow-hidden"
         data-testid="model-card"
       >
+      {/*quick save star*/}
+        <QuickSave car={car} />
         <img
           src={image}
           alt={`${title} image`}

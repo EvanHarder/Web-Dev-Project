@@ -84,4 +84,17 @@ Also drop a marker where the code lives: `// AI-assisted - see AI-USAGE.md #<n>`
 
 - **What it produced & what I changed:** Originally made a really long and ugly compare file. Changed to have a component file for the code. Looks clean and selects cars properly so the code was kept. Made detail and comparison files call the component ile when you click comparison.
 
+- - ### #5 - Automated Tests for Details Page
+- **Date:** 2026-11-29
+- **Member:** Zarrar Khalid
+- **Tool / model:** Chat-GPT
+- **Files:** `src/routes/Detail.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+ Create me automated tests to check name, specs, and label displays as well as that the empty state works.
+  ```
+
+- **What it produced & what I changed:** - It produced the initial Vitest test cases for the Detail page, including checking vehicle information, specification labels, and the empty state. I checked over the code and manually changed the mock data, file references, and test expectations to match the project's component names, functions, and data structure.
+
 

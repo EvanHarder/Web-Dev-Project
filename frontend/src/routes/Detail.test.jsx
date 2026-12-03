@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 
 import Detail from './Detail';
 
+//AI-assisted - see AI-USAGE.md #5
 const mockCar = {
     brand: "BENTLEY",
     model: "BENTLEY Bentayga S",

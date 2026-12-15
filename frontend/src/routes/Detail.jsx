@@ -54,6 +54,7 @@ function Detail() {
   { label: 'Transmission', value: car.gearbox },
   { label: 'Drivetrain', value: car.drive_type },
 ]
+  const image = car.image_urls?.split(',')[0]?.trim() || '/image.png'
 
   const openComparison = (secondCar) => {
     navigate('/compare', { state: { cars: [car, secondCar] } })
@@ -70,7 +71,7 @@ function Detail() {
         <div className="flex h-64 items-center justify-center bg-neutral-900 p-4 md:h-96">
           <img
             className="h-full w-full object-contain"
-            src={car.image_urls.split(',')[0]}
+            src={image}
             alt={`${car.brand} ${car.model}`}
           />
         </div>

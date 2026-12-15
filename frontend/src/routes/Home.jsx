@@ -5,6 +5,7 @@ import Searchbar from '../components/Searchbar'
 import Dropdown from '../components/Dropdown'
 import Card from '../components/Card'
 import CardSkeleton from '../components/CardSkeleton'
+import FeaturedCars from '../components/FeaturedCars'
 const backgroundImage = "./image.png"
 
 const alphabet = [
@@ -140,6 +141,7 @@ function Home({ type = 'home' }) {
       <div className="relative">
         <img id="background-image" src={backgroundImageSrc} alt="Background" className="relative top-0 left-0 w-full h-110 object-cover" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-900 to-transparent" />
+        {catalog.length > 0 && <FeaturedCars makes={catalog} />}
       </div>
 
       <main className="mx-auto max-w-6xl px-4 space-y-6 text-neutral-200">

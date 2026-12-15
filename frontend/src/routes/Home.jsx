@@ -48,18 +48,15 @@ function Home({ type = 'home' }) {
       case 'high' : return b.models.length - a.models.length
     }
   }
-
-  // hande filtering based on if viewing makes or models
-  const filterList = (car) => {
-    return (car) => car.make.toLowerCase().includes(search.toLowerCase())
-  }
   
   // filter based on search, filter, and sort
   const visible = filteredList.filter((car) => {
     if (car.make !== undefined) {
-      return car.make.toLowerCase().includes(search.toLowerCase())
+      return car.make.toLowerCase().includes(search.toLowerCase()) ||
+             car.models.toString().toLowerCase().includes(search.toLowerCase())
     } else {
-      return car.model.toLowerCase().includes(search.toLowerCase()) ||
+      return car.brand.toLowerCase().includes(search.toLowerCase()) || 
+             car.model.toLowerCase().includes(search.toLowerCase()) ||
              car.production_years.includes(search)
     }
   })

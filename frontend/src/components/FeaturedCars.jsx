@@ -16,6 +16,7 @@ function shuffle(items) {
   return shuffledItems
 }
 
+// AI-assisted - see AI-USAGE.md #7
 function FeaturedCars({ makes }) {
   const [vehicles, setVehicles] = useState([])
   const [loading, setLoading] = useState(true)

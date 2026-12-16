@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// AI-assisted - see AI-USAGE.md #7
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'

@@ -19,12 +19,47 @@ const sortOptions = [
   { id: 3, name: 'High to Low', value: 'high' },
 ];
 
+const fuelOptions = [
+  { id: 0, name: 'All', value: 'all' },
+  { id: 1, name: 'Gasoline', value: 'Gasoline' },
+  { id: 2, name: 'Diesel', value: 'Diesel' },
+  { id: 3, name: 'Electric', value: 'Electric' },
+  { id: 4, name: 'Hybrid', value: 'Hybrid' },
+];
+
+const bodyOptions = [
+  { id: 0, name: 'All', value: 'all' },
+  { id: 1, name: 'Truck', value: 'Truck' },
+  { id: 2, name: 'Van', value: 'Van' },
+  { id: 3, name: 'Hatchback', value: 'Hatchback' },
+  { id: 4, name: 'SUV', value: 'SUV' },
+  { id: 5, name: 'Wagon', value: 'Wagon' },
+  { id: 6, name: 'Coupé', value: 'Coupé' },
+];
+
+const gearOptions = [
+  { id: 0, name: 'All', value: 'all' },
+  { id: 1, name: 'Manual', value: 'manual' },
+  { id: 2, name: 'Automatic', value: 'automatic' },
+];
+
+const driveOptions = [
+  { id: 0, name: 'All', value: 'all' },
+  { id: 1, name: 'All Wheel Drive', value: 'All Wheel Drive' },
+  { id: 2, name: 'Front Wheel Drive', value: 'Front Wheel Drive' },
+  { id: 3, name: 'Rear Wheel Drive', value: 'Rear Wheel Drive' },
+];
+
 function Home({ type = 'home' }) {  
   const [filteredList, setFilteredList] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('default')
+  const [fuelFilter, setFuelFilter] = useState('all')
+  const [bodyFilter, setBodyFilter] = useState('all')
+  const [gearFilter, setGearFilter] = useState('all')
+  const [driveFilter, setDriveFilter] = useState('all')
   const [backgroundImageSrc, setBackgroundImageSrc] = useState(backgroundImage);
   const [error, setError] = useState(null);
   const { make: routeMake } = useParams();
@@ -61,6 +96,11 @@ function Home({ type = 'home' }) {
     }
   })
   .sort(sortList)
+  .filter((car) => fuelFilter === 'all' || car.fuel.includes(fuelFilter))
+  .filter((car) => bodyFilter === 'all' || car.body_style.includes(bodyFilter))
+  .filter((car) => gearFilter === 'all' || car.gearbox.includes(gearFilter))
+  .filter((car) => driveFilter === 'all' || car.drive_type.includes(driveFilter))
+
 
 
   // handle sorting of brands/makes.
@@ -121,7 +161,6 @@ function Home({ type = 'home' }) {
             setBackgroundImageSrc(randomCar.image_urls?.split(',', 1)[0] || backgroundImage);
           }
 
-          setSortBy('default')
           setCatalog(updatedResponse || []);
           setFilteredList(updatedResponse || []);
       } catch (error) {
@@ -134,8 +173,13 @@ function Home({ type = 'home' }) {
     };
     
     if (!make) {
+      setFuelFilter('all');
+      setBodyFilter('all');
+      setGearFilter('all');
+      setDriveFilter('all');
       fetchBrands();
     } else {
+      setSortBy('default');
       fetchCars();
     }
 
@@ -160,7 +204,7 @@ function Home({ type = 'home' }) {
         <div className="flex flex-col items-center ">
           <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">
             <h1 className="text-5xl">{make ? make : 'Car Automakers & Brands'}</h1>
-            <p className="text-2xl font-semibold">{filteredList.length} 
+            <p className="text-2xl font-semibold">{visible.length} 
               <span className="text-lg text-neutral-400 font-thin">
                 {make ? ' MODELS' : ' MAKES'}
               </span>
@@ -231,7 +275,7 @@ function Home({ type = 'home' }) {
         <div className="flex flex-col items-center ">
           <div className="flex flex-wrap items-center justify-between box-border w-full space-y-8 sm:space-y-0 pt-2">
             <h1 className="text-5xl">{make ? make : 'Car Automakers & Brands'}</h1>
-            <p className="text-2xl font-semibold">{filteredList.length} 
+            <p className="text-2xl font-semibold">{visible.length} 
               <span className="text-lg text-neutral-400 font-thin">
                 {make ? ' MODELS' : ' MAKES'}
               </span>
@@ -262,6 +306,27 @@ function Home({ type = 'home' }) {
         }
 
         <div className="flex flex-col md:flex-row">
+          {/* sidebar for sorting/filtering */}
+          <div className="md:w-1/4 w-full flex flex-col p-4">
+            <div className="sticky top-4 md:h-96 flex flex-col gap-4 p-4 rounded-xl">
+              <p className="text-gray-500 text-sm leading-none">FILTER BY</p>
+
+              <p className="text-gray-500 text-sm leading-none">FUEL</p>
+              <Dropdown options={fuelOptions} onOptionSelect={setFuelFilter} />
+
+              <p className="text-gray-500 text-sm leading-none">BODY TYPE</p>
+              <Dropdown options={bodyOptions} onOptionSelect={setBodyFilter} />
+
+              <p className="text-gray-500 text-sm leading-none">GEAR TYPE</p>
+              <Dropdown options={gearOptions} onOptionSelect={setGearFilter} />
+
+              <p className="text-gray-500 text-sm leading-none">DRIVE TYPE</p>
+              <Dropdown options={driveOptions} onOptionSelect={setDriveFilter} />
+            </div>
+          </div>
+
+          
+
           {/* car brands/models container */}
           <div className={`grid grid-cols-1 md:grid-cols-2 items-center justify-center w-full gap-2 mt-4`}>
               {loading ? (

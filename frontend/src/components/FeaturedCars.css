@@ -1,7 +1,7 @@
 .featured-cars {
   position: absolute;
   z-index: 2;
-  bottom: 1.25rem;
+  bottom: 2.25rem;
   left: 50%;
   width: min(72rem, calc(100% - 2rem));
   transform: translateX(-50%);
@@ -189,7 +189,7 @@
 
 @media (max-width: 760px) {
   .featured-cars {
-    bottom: 1rem;
+    bottom: 1.75rem;
   }
 
   .featured-cars-rail {

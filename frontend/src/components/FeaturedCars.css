@@ -53,10 +53,6 @@
   background: rgb(11 12 14 / 62%);
   color: white;
   cursor: pointer;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    transform 200ms ease;
 }
 
 .featured-cars-next svg {
@@ -69,9 +65,7 @@
   stroke-width: 1.8;
 }
 
-.featured-cars-next:hover:not(:disabled),
 .featured-cars-next:focus-visible {
-  transform: translateX(2px);
   border-color: #8fc5f5;
   background: rgb(59 130 246 / 28%);
   outline: 2px solid #8fc5f5;
@@ -104,18 +98,9 @@
   box-shadow: 0 12px 28px rgb(0 0 0 / 55%);
   color: white;
   text-decoration: none;
-  transform-style: preserve-3d;
-  animation: featured-car-depth 5.5s ease-in-out infinite;
-  animation-delay: var(--delay);
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
 }
 
-.featured-car-card:hover,
 .featured-car-card:focus-visible {
-  border-color: #8fc5f5;
-  box-shadow: 0 16px 36px rgb(0 0 0 / 70%), 0 0 18px rgb(92 161 225 / 24%);
   outline: 2px solid #8fc5f5;
   outline-offset: 2px;
 }
@@ -171,23 +156,6 @@
   font-size: 0.8rem;
 }
 
-.featured-cars:hover .featured-car-card,
-.featured-cars:focus-within .featured-car-card {
-  animation-play-state: paused;
-}
-
-@keyframes featured-car-depth {
-  0%,
-  100% {
-    transform: translateZ(-36px) scale(0.92);
-    opacity: 0.82;
-  }
-  50% {
-    transform: translateZ(42px) scale(1.05);
-    opacity: 1;
-  }
-}
-
 @media (max-width: 760px) {
   .featured-cars {
     bottom: 1.75rem;
@@ -218,9 +186,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .featured-car-card {
-    animation: none;
-    transition: none;
-  }
-}

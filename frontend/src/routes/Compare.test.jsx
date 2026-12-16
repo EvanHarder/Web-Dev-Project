@@ -23,6 +23,10 @@ const cars = [
     displacement: '3.0 L',
     power: '213.3 KW @ 6200 RPM290 HP @ 6200 RPM286 BHP @ 6200 RPM',
     torque: '267 lb-ft @ 4700 RPM362 Nm @ 4700 RPM',
+    combined: '30 mpg US',
+    unladen_weight: '3000 lbs',
+    fuel_capacity: '15 L',
+    cargo_volume: '400 L',
     fuel: 'Petrol',
     gearbox: 'Automatic',
     drive_type: 'AWD',
@@ -38,6 +42,10 @@ const cars = [
     displacement: '4.0 L',
     power: '404.2 KW @ 6000 RPM550 HP @ 6000 RPM544 BHP @ 6000 RPM',
     torque: '568 lb-ft @ 4500 RPM770 Nm @ 4500 RPM',
+    combined: '35 mpg US',
+    unladen_weight: '3500 lbs',
+    fuel_capacity: '20 L',
+    cargo_volume: '500 L',
     fuel: 'Petrol',
     gearbox: 'Automatic',
     drive_type: 'RWD',
@@ -69,16 +77,25 @@ describe('Compare page', () => {
     }
   })
 
-  test('renders both cars and marks the higher power and torque in shared units', () => {
+  test('marks the best values for the numeric graph metrics', () => {
     renderComparison()
 
     expect(screen.getByText('Acme Roadster')).toBeInTheDocument()
     expect(screen.getByText('Bravo Touring')).toBeInTheDocument()
 
-    const stars = screen.getAllByLabelText(/Highest (power|torque) value in matching units/)
-    expect(stars).toHaveLength(2)
-    expect(stars[0].closest('td')).toHaveTextContent('404.2 KW')
-    expect(stars[1].closest('td')).toHaveTextContent('568 lb-ft')
+    expect(screen.getAllByLabelText(/Best .* value in matching units/)).toHaveLength(6)
+    expect(screen.getByLabelText('Best power value in matching units').closest('td'))
+      .toHaveTextContent('404.2 KW')
+    expect(screen.getByLabelText('Best torque value in matching units').closest('td'))
+      .toHaveTextContent('568 lb-ft')
+    expect(screen.getByLabelText('Best combined mpg value in matching units').closest('td'))
+      .toHaveTextContent('35 mpg US')
+    expect(screen.getByLabelText('Best curb weight value in matching units').closest('td'))
+      .toHaveTextContent('3000 lbs')
+    expect(screen.getByLabelText('Best fuel capacity value in matching units').closest('td'))
+      .toHaveTextContent('20 L')
+    expect(screen.getByLabelText('Best cargo volume value in matching units').closest('td'))
+      .toHaveTextContent('500 L')
   })
 
   test('removes the selected car and keeps the remaining car in the comparison', () => {

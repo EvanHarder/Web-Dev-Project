@@ -84,17 +84,27 @@ function convertMetrics(metric, value) {
   return null;
 }
 
-function getHighestMetricIndexes(values, label) {
+function getBestMetricIndexes(values, label) {
   const metricValues = values.map((value) => convertMetrics(label, value));
-  const maxValue = Math.max(...metricValues.filter((value) => value !== null && Number.isFinite(value)));
-  const highestIndexes = new Set();
+  const comparableValues = metricValues.filter(
+    (value) => value !== null && Number.isFinite(value) && value > 0
+  )
 
+  if (comparableValues.length < 2) {
+    return new Set()
+  }
+
+  const lowerIsBetter = label === 'Curb Weight'
+  const bestValue = lowerIsBetter
+    ? Math.min(...comparableValues)
+    : Math.max(...comparableValues)
+  const bestIndexes = new Set()
   metricValues.forEach((value, index) => {
-    if (value === maxValue) {
-      highestIndexes.add(index);
+    if (value === bestValue) {
+      bestIndexes.add(index)
     }
-  });
-  return highestIndexes;
+  })
+  return bestIndexes
 }
 
 function Compare() {
@@ -281,8 +291,8 @@ function Compare() {
             <tbody>
               {comparisonDetails[0].map(({ label }, detailIndex) => {
                 const values = comparisonDetails.map((details) => details[detailIndex].value)
-                const highestIndexes = ['Power', 'Torque'].includes(label)
-                  ? getHighestMetricIndexes(values, label)
+                const bestIndexes = metrics.includes(label)
+                  ? getBestMetricIndexes(values, label)
                   : new Set()
 
                 return (
@@ -296,12 +306,12 @@ function Compare() {
                         className="border-l border-neutral-800 bg-neutral-900 p-4 align-top text-neutral-100"
                       >
                         {details[detailIndex].value || 'Not provided'}
-                        {highestIndexes.has(index) && (
+                        {bestIndexes.has(index) && (
                           <span
                             role="img"
                             className="ml-2 text-amber-400"
-                            aria-label={`Highest ${label.toLowerCase()} value in matching units`}
-                            title={`Highest ${label.toLowerCase()} value in matching units`}
+                            aria-label={`Best ${label.toLowerCase()} value in matching units`}
+                            title={`Best ${label.toLowerCase()} value in matching units`}
                           >
                             ★
                           </span>
@@ -318,7 +328,7 @@ function Compare() {
             <div className="mt-4 flex justify-center">
               <p className="inline-flex items-center gap-2 rounded-md border border-neutral-800 bg-neutral-900/70 px-3 py-2 text-sm text-neutral-300">
                 <span className="text-amber-400" aria-hidden="true">★</span>
-                Marks the highest Power or Torque.
+                Marks the best value for each chart metric; lower curb weight is better.
               </p>
             </div>
           )}

@@ -176,9 +176,13 @@ function Compare() {
       const validValues = actualValues.filter(
         (value) => value !== null && Number.isFinite(value) && value > 0
       );
-    
-      const min = Math.min(...validValues);
-      const max = Math.max(...validValues);
+
+      const average = (validValues.length
+        ? validValues.reduce((sum, value) => sum + value, 0) /
+          validValues.length
+        : null
+      );
+
       const normalizedPoint = { subject: point.subject };
     
       comparisonCars.forEach((_, index) => {
@@ -188,13 +192,13 @@ function Compare() {
       
         // if lowerIsBetter, invert the score calculation
         if (lowerIsBetter.includes(point.subject)) {
-          score = (min / value) * 100;
+            score = 50 + ((average - value) / average) * 150;
         } else {
-          score = (value / max) * 100;
+            score = 50 + ((value - average) / average) * 150;
         }
-      
+        
         normalizedPoint[`car-${index}`] = Math.max(
-          1,
+          0,
           Math.min(100, score)
         );
       });
@@ -356,7 +360,7 @@ function Compare() {
                   <PolarRadiusAxis
                     angle={30}
                     domain={[0, 100]}
-                    ticks={[0,20, 40, 60, 80, 100]}
+                    ticks={[0, 25, 50, 75, 100]}
                     tick={{ fill: '#737373', fontSize: 12 }}
                   />
                     {comparisonCars.map((car, index) => {  

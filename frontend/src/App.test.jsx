@@ -5,7 +5,6 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import '@testing-library/jest-dom';
 
 import { getCarBrands, getCarModels } from './lib/api';
-import App from './App';
 import Home from './routes/Home';
 
 vi.mock("./lib/api", () => ({

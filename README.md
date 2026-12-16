@@ -20,3 +20,16 @@
 
 ## Deployment
 - https://web-dev-project-1-n03m.onrender.com
+
+## M4 – Independent Concept: Recharts
+
+Video: https://drive.google.com/file/d/1sDPN1aXJpLyYHRiiupo6AuePv0qO2_oo/view?usp=sharing
+
+We used Recharts to add a radar chart to the Comparisons page that compares
+power, torque, fuel economy, weight, fuel capacity and cargo space.
+
+**Sources**
+- https://recharts.org
+- https://github.com/recharts/recharts
+- https://www.chartjs.org
+- https://d3js.org

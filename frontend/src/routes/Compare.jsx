@@ -356,7 +356,7 @@ function Compare() {
                   <PolarRadiusAxis
                     angle={30}
                     domain={[0, 100]}
-                    ticks={[20, 40, 60, 80, 100]}
+                    ticks={[0,20, 40, 60, 80, 100]}
                     tick={{ fill: '#737373', fontSize: 12 }}
                   />
                     {comparisonCars.map((car, index) => {  

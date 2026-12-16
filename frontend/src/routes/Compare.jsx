@@ -206,7 +206,7 @@ function Compare() {
       return normalizedPoint;
     });
   }, [comparisonCars, metrics]);
-
+// AI ASSISTED, 1
   const addVehicleToComparison = (vehicle) => {
     setComparisonCars((current) => [
       ...current,
@@ -219,7 +219,7 @@ function Compare() {
     addCarTriggerRef.current = event.currentTarget
     setShowAddCar(true)
   }
-
+//AI ASSISTED, CHECK 2 IN AI USAGE
   const removeVehicleFromComparison = (indexToRemove) => {
     setComparisonCars((current) => (
       current.length > 1

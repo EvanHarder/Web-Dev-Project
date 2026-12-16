@@ -1,7 +1,9 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
+import Carousel from '../components/Carousel'
 import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
 import SaveButton from '../components/SaveButton'
+import { cleanCarData } from '../utils/formatCarList'
 
 function Detail() {
   const location = useLocation()
@@ -40,20 +42,8 @@ function Detail() {
     )
   }
 
-  const details = [
-  { label: 'Make', value: car.brand },
-  { label: 'Model', value: car.model },
-  { label: 'Production Years', value: car.production_years },
-  { label: 'Body Style', value: car.body_style },
-  { label: 'Engine', value: car.engine_specs_title },
-  { label: 'Cylinders', value: car.cylinders },
-  { label: 'Displacement', value: car.displacement },
-  { label: 'Power', value: car.power },
-  { label: 'Torque', value: car.torque },
-  { label: 'Fuel', value: car.fuel },
-  { label: 'Transmission', value: car.gearbox },
-  { label: 'Drivetrain', value: car.drive_type },
-]
+  const details = cleanCarData(car)
+  const images = car.image_urls.split(',')
 
   const openComparison = (secondCar) => {
     navigate('/compare', { state: { cars: [car, secondCar] } })
@@ -65,31 +55,35 @@ function Detail() {
   }
 
   return (
-    <section className="pt-24">
-      <article className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 shadow-md">
-        <div className="flex h-64 items-center justify-center bg-neutral-900 p-4 md:h-96">
-          <img
-            className="h-full w-full object-contain"
-            src={car.image_urls.split(',')[0]}
-            alt={`${car.brand} ${car.model}`}
-          />
+    <section className="pt-16">
+      <article className="overflow-hidden border border-neutral-800 bg-neutral-950 shadow-md">
+        <div className="flex h-64 items-center justify-center p-4 h-full">
+          {images.length > 0 ? (
+            <div className="w-full h-full">
+              <Carousel images={images} />
+            </div>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-neutral-500">
+              No image available
+            </div>
+          )}
         </div>
 
         <div className="p-5 md:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-3xl font-thin text-neutral-100">
-              {car.brand} {car.model}
+              {car.brand} {car.modelName}
             </h2>
             <div className="flex flex-wrap gap-3">
               {/*save/unsave button*/}
               <SaveButton car={car} />
               <button
-              ref={compareButtonRef}
-              type="button"
-              onClick={openComparisonSelector}
-              aria-label={`Compare ${car.brand} ${car.model}`}
-              className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
-            >
+                ref={compareButtonRef}
+                type="button"
+                onClick={openComparisonSelector}
+                aria-label={`Compare ${car.brand} ${car.model}`}
+                className="rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 font-medium text-neutral-200 transition-all duration-300 hover:border-blue-500 hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+              >
               Compare
             </button>
             </div>

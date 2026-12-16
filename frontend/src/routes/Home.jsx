@@ -114,7 +114,6 @@ function Home({ type = 'home' }) {
           if (controller.signal.aborted) return; // a newer request replaced this one
           const updatedResponse = response.map(car => {
               const modelWithoutMake = car.model.replace(new RegExp(`^${make}\\s+`, 'i'), '');
-              console.log({ ...car, modelName: modelWithoutMake })
               return { ...car, modelName: modelWithoutMake };
           })
 

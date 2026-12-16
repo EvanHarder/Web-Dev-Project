@@ -1,61 +1,100 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Comparison_Selection_Temp from '../components/Comparison_Selection_Temp'
+import { cleanCarData } from '../utils/formatCarList'
 
-//Added since we now need to grab data instead of passing through details
-function normalizeVehicle(vehicle) {
-  return {
-    brand: vehicle.brand,
-    model: vehicle.model,
-    year: vehicle.year || vehicle.production_years || 'Not provided',
-    vin: vehicle.vin || 'Not provided',
-    engineSize: vehicle.engineSize || vehicle.engine_specs_title || vehicle.displacement || 'Not provided',
-    transmission: vehicle.transmission || vehicle.gearbox || 'Not provided',
-    bodyStyle: vehicle.bodyStyle || vehicle.body_style || 'Not provided',
-    image: vehicle.image || vehicle.image_urls?.split(',')[0],
-    production_years: vehicle.production_years || 'Not provided',
-    cylinders: vehicle.cylinders || 'Not provided',
-    displacement: vehicle.displacement || 'Not provided',
-    power: vehicle.power || 'Not provided',
-    torque: vehicle.torque || 'Not provided',
-    fuel: vehicle.fuel || 'Not provided',
-    gearbox: vehicle.gearbox || 'Not provided',
-    drive_type: vehicle.drive_type || 'Not provided',
+// Rechart imports
+import {
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+  Tooltip,
+  Legend,
+} from 'recharts';
+
+// colours for radar chart comparison
+const colors = [
+  '#7209b7',
+  '#3a0ca3',
+  '#4361ee',
+  '#4cc9f0',
+];
+
+// returns the unit for a given metric, or whole object if no metric is provided
+function MetricUnit(metric) {
+  const units = {
+    'Power': 'HP',
+    'Torque': 'Nm',
+    'Combined MPG': 'MPG',
+    'Curb Weight': 'lbs',
+    'Fuel Capacity': 'L',
+    'Cargo Volume': 'L',
+  };
+
+  if (metric) {
+    return units[metric] || '';
   }
+  
+  return units;
+}
+
+// returns a clean value formatted for comparision
+function convertMetrics(metric, value) {
+  if (!value || typeof value !== 'string') return 0;
+
+  // factor converts to consistent units
+  const patterns = {
+    Power: [
+      { regex: /([\d.]+)\s*hp\b/i, factor: 1 },
+      { regex: /([\d.]+)\s*bhp\b/i, factor: 1 },
+      { regex: /([\d.]+)\s*kw\b/i, factor: 1.34102 },
+    ],
+    Torque: [
+      { regex: /([\d.]+)\s*nm\b/i, factor: 1 },
+      { regex: /([\d.]+)\s*lb-?ft\b/i, factor: 1.35582 },
+    ],
+    'Combined MPG': [
+      { regex: /([\d.]+)\s*mpg\b/i, factor: 1 },
+    ],
+    'Curb Weight': [
+      { regex: /([\d.]+)\s*lbs\b/i, factor: 1 },
+    ],
+    'Fuel Capacity': [
+      { regex: /([\d.]+)\s*L\b/i, factor: 1 },
+    ],
+    'Cargo Volume': [
+      { regex: /([\d.]+)\s*L\b/i, factor: 1 },
+    ],
+  };
+
+  const metricPatterns = patterns[metric];
+
+  if (!metricPatterns) return null;
+
+  for (const { regex, factor } of metricPatterns) {
+    const match = value.match(regex);
+    if (match) {
+      return Number(match[1]) * factor;
+    }
+  }
+
+  return null;
 }
 
 function getHighestMetricIndexes(values, label) {
-  const units = label === 'Power' ? 'BHP|HP|KW' : 'LB-FT|NM'
-  const metricPattern = new RegExp(`([+-]?\\d+(?:\\.\\d+)?)\\s*(${units})\\b`, 'gi')
-  const parsedValues = values.map((value) => {
-    if (typeof value !== 'string') return []
+  const metricValues = values.map((value) => convertMetrics(label, value));
+  const maxValue = Math.max(...metricValues.filter((value) => value !== null && Number.isFinite(value)));
+  const highestIndexes = new Set();
 
-    return Array.from(value.matchAll(metricPattern), (match) => ({
-      amount: Number(match[1]),
-      unit: match[2].toLowerCase(),
-    }))
-  })
-
-  if (parsedValues.length < 2 || parsedValues.some((entries) => entries.length === 0)) {
-    return new Set()
-  }
-
-  const sharedUnit = parsedValues[0].find(({ unit }) => (
-    parsedValues.every((entries) => entries.some((entry) => entry.unit === unit))
-  ))?.unit
-  if (!sharedUnit) {
-    return new Set()
-  }
-
-  const comparableValues = parsedValues.map((entries) => (
-    entries.find((entry) => entry.unit === sharedUnit)
-  ))
-  const highestAmount = Math.max(...comparableValues.map((value) => value.amount))
-  return new Set(
-    comparableValues
-      .map((value, index) => value.amount === highestAmount ? index : -1)
-      .filter((index) => index !== -1)
-  )
+  metricValues.forEach((value, index) => {
+    if (value === maxValue) {
+      highestIndexes.add(index);
+    }
+  });
+  return highestIndexes;
 }
 
 function Compare() {
@@ -69,7 +108,6 @@ function Compare() {
   const [showAddCar, setShowAddCar] = useState(false)
   const comparisonTableRef = useRef(null)
   const addCarTriggerRef = useRef(null)
-
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.key])
@@ -86,32 +124,79 @@ function Compare() {
     }
   }
 
-  const selectedCar = initialCars.length ? normalizeVehicle(initialCars[0]) : null
+  const selectedCar = initialCars.length ? cleanCarData(initialCars[0]) : null
 
   const [comparisonCars, setComparisonCars] = useState(
-    initialCars.map(normalizeVehicle)
+    initialCars.map((car) => ({
+      ...car,
+      image: car.image_urls ? car.image_urls.split(',')[0] : null,
+    }))
   )
 
-  const getDetails = (vehicle) => [
-    { label: 'Make', value: vehicle.brand },
-    { label: 'Model', value: vehicle.model },
-    { label: 'Production Years', value: vehicle.production_years || vehicle.year },
-    { label: 'Body Style', value: vehicle.bodyStyle },
-    { label: 'Engine', value: vehicle.engineSize || vehicle.engine_specs_title },
-    { label: 'Cylinders', value: vehicle.cylinders },
-    { label: 'Displacement', value: vehicle.displacement },
-    { label: 'Power', value: vehicle.power },
-    { label: 'Torque', value: vehicle.torque },
-    { label: 'Fuel', value: vehicle.fuel },
-    { label: 'Transmission', value: vehicle.transmission || vehicle.gearbox },
-    { label: 'Drivetrain', value: vehicle.drive_type },
-  ]
+  const getDetails = (vehicle) => cleanCarData(vehicle)
   const comparisonDetails = comparisonCars.map(getDetails)
+  const metrics = Object.keys(MetricUnit());
+
+  // prepare data for Recharts data chart
+  const compareData = useMemo(() => {
+    // convert metrics to a consistent unit and store in a new object
+    const rawData = metrics.map((metric) => {
+      const point = { subject: metric };
+
+      comparisonCars.forEach((car, index) => {
+        const details = cleanCarData(car);
+        const detail = details.find((item) => item.label === metric);
+
+        point[`car-${index}-actual`] = convertMetrics(
+          metric,
+          detail?.value
+        );
+      });
+
+      return point;
+    });
+    const lowerIsBetter = ['Curb Weight']; // weight is better when lower
+
+    // normalize values to a 1-100 scale
+    return rawData.map((point) => {
+      const actualValues = comparisonCars.map(
+        (_, index) => point[`car-${index}-actual`]
+      );
+    
+      const validValues = actualValues.filter(
+        (value) => value !== null && Number.isFinite(value) && value > 0
+      );
+    
+      const min = Math.min(...validValues);
+      const max = Math.max(...validValues);
+      const normalizedPoint = { subject: point.subject };
+    
+      comparisonCars.forEach((_, index) => {
+        const value = point[`car-${index}-actual`];
+        normalizedPoint[`car-${index}-actual`] = value; // save actual value for tooltip display
+        let score;
+      
+        // if lowerIsBetter, invert the score calculation
+        if (lowerIsBetter.includes(point.subject)) {
+          score = (min / value) * 100;
+        } else {
+          score = (value / max) * 100;
+        }
+      
+        normalizedPoint[`car-${index}`] = Math.max(
+          1,
+          Math.min(100, score)
+        );
+      });
+    
+      return normalizedPoint;
+    });
+  }, [comparisonCars, metrics]);
 
   const addVehicleToComparison = (vehicle) => {
     setComparisonCars((current) => [
       ...current,
-      normalizeVehicle(vehicle),
+      { ...vehicle, image: vehicle.image_urls ? vehicle.image_urls.split(',')[0] : null },
     ])
     setShowAddCar(false)
   }
@@ -237,6 +322,96 @@ function Compare() {
               </p>
             </div>
           )}
+
+          {/* Recharts */}
+          <div className="mt-4 border border-neutral-800 bg-neutral-950 p-6">
+            <h2 className="mb-2 text-xl font-medium text-white">
+              Vehicle Comparison
+            </h2>
+
+            <p className="mb-6 text-sm text-neutral-400">
+              Compare performance across selected vehicles.
+            </p>
+
+            <div className="h-96 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart
+                  data={compareData}
+                >      
+                  <PolarGrid stroke="#404040" />
+                  <PolarAngleAxis
+                    dataKey="subject"
+                    tick={{ fill: '#d4d4d4', fontSize: 15 }}
+                  />
+                  <PolarRadiusAxis
+                    angle={30}
+                    domain={[0, 100]}
+                    ticks={[20, 40, 60, 80, 100]}
+                    tick={{ fill: '#737373', fontSize: 12 }}
+                  />
+                    {comparisonCars.map((car, index) => {  
+                      return (
+                        <Radar
+                          key={`${car.model}-${index}`}
+                          name={`${car.model}`}
+                          dataKey={`car-${index}`}
+                          stroke={colors[index]}
+                          fill={colors[index]}
+                          fillOpacity={0.15}
+                          strokeWidth={2}
+                          connectNulls
+                        />
+                      );
+                    })}
+
+                    <Tooltip
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                        
+                          const metric = payload[0].payload.subject;
+                          const unit = MetricUnit(metric);
+                        
+                          return (
+                            <div className="rounded-lg border border-neutral-700 bg-neutral-900 p-4 shadow-xl">
+                              <p className="mb-3 font-semibold text-white">
+                                {metric}
+                              </p>
+                          
+                              {comparisonCars.map((car, index) => {
+                                const actualValue =
+                                  payload[0].payload[`car-${index}-actual`];
+                              
+                                return (
+                                  <div
+                                    key={index}
+                                    className="mb-2 flex items-center gap-2 text-sm"
+                                  >
+                                    <span
+                                      className="h-2 w-2 rounded-full"
+                                      style={{ backgroundColor: colors[index] }}
+                                    />
+
+                                    <span className="text-neutral-300">
+                                      {car.model}:
+                                    </span>
+                                
+                                    <span className="font-medium text-white">
+                                      {actualValue !== null && actualValue !== undefined
+                                        ? `${actualValue.toFixed(1)} ${unit}`
+                                        : 'Not provided'}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        }}
+                      />
+                    <Legend />         
+                </RadarChart>              
+              </ResponsiveContainer>
+            </div>
+          </div>
         </>
       ) : (
         <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-sm">
